@@ -156,6 +156,8 @@ function updateUI(todayRecord, usedSeconds, earlyLeaveDays) {
   document.getElementById('loader').classList.add('hidden');
   document.getElementById('content').classList.remove('hidden');
 
+  let currentLeaveSeconds = null;
+
   if (todayRecord) {
     document.getElementById('today-in').textContent = todayRecord.inTime;
     document.getElementById('today-out').textContent = todayRecord.outTime === '' ? '-' : todayRecord.outTime;
@@ -169,6 +171,7 @@ function updateUI(todayRecord, usedSeconds, earlyLeaveDays) {
           inSeconds = 8 * 3600; // Cap start time to 8:00 AM
         }
         const leaveSeconds = inSeconds + TARGET_HOURS;
+        currentLeaveSeconds = leaveSeconds;
         
         let leaveH = Math.floor(leaveSeconds / 3600);
         let leaveM = Math.floor((leaveSeconds % 3600) / 60);
@@ -200,6 +203,52 @@ function updateUI(todayRecord, usedSeconds, earlyLeaveDays) {
   
   const leftEl = document.getElementById('left-leave');
   leftEl.textContent = `${leftH}h ${leftM}m`;
+
+  if (currentLeaveSeconds !== null && !isExceeded && leftSeconds > 0) {
+    const earlyLeaveSeconds = currentLeaveSeconds - leftSeconds;
+    let elH = Math.floor(earlyLeaveSeconds / 3600);
+    let elM = Math.floor((earlyLeaveSeconds % 3600) / 60);
+    
+    const ampm = elH >= 12 ? 'PM' : 'AM';
+    let dispH = elH > 12 ? elH - 12 : elH;
+    if (dispH === 0) dispH = 12;
+    
+    document.getElementById('early-checkout-time').textContent = `${dispH.toString().padStart(2, '0')}:${elM.toString().padStart(2, '0')} ${ampm}`;
+    document.getElementById('early-leave-checkout-box').classList.remove('hidden');
+  }
+
+  if (currentLeaveSeconds !== null) {
+    const timerEl = document.getElementById('time-left-timer');
+    const boxEl = document.getElementById('time-left-box');
+    boxEl.classList.remove('hidden');
+    
+    if (window.countdownInterval) clearInterval(window.countdownInterval);
+    
+    const updateTimer = () => {
+      const now = new Date();
+      let currentSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      
+      if (currentLeaveSeconds > 24 * 3600 && currentSecs < 12 * 3600) {
+        currentSecs += 24 * 3600;
+      }
+      
+      const diff = currentLeaveSeconds - currentSecs;
+      
+      if (diff <= 0) {
+        timerEl.textContent = "0h 0m 0s (Completed)";
+        timerEl.style.color = "var(--success)";
+        clearInterval(window.countdownInterval);
+      } else {
+        const h = Math.floor(diff / 3600);
+        const m = Math.floor((diff % 3600) / 60);
+        const s = diff % 60;
+        timerEl.textContent = `${h}h ${m}m ${s}s`;
+      }
+    };
+    
+    updateTimer();
+    window.countdownInterval = setInterval(updateTimer, 1000);
+  }
   
   const percentage = Math.min((usedSeconds / MAX_EARLY_LEAVE) * 100, 100);
   const bar = document.getElementById('progress-bar');

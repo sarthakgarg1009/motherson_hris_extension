@@ -112,7 +112,10 @@ function processData(data) {
       const inParts = String(inTime).split(':');
       const outParts = String(outTime).split(':');
       if (inParts.length >= 2 && outParts.length >= 2) {
-        const inSecs = parseInt(inParts[0]) * 3600 + parseInt(inParts[1]) * 60;
+        let inSecs = parseInt(inParts[0]) * 3600 + parseInt(inParts[1]) * 60;
+        if (inSecs < 8 * 3600) {
+          inSecs = 8 * 3600; // Cap start time to 8:00 AM
+        }
         let outSecs = parseInt(outParts[0]) * 3600 + parseInt(outParts[1]) * 60;
         if (outSecs < inSecs) {
           outSecs += 24 * 3600; // Handle past midnight
@@ -161,7 +164,10 @@ function updateUI(todayRecord, usedSeconds, earlyLeaveDays) {
     if (todayRecord.inTime !== '-' && todayRecord.inTime !== 'WOF' && (todayRecord.outTime === todayRecord.inTime || !todayRecord.outTime)) {
       const parts = todayRecord.inTime.split(':');
       if (parts.length === 2) {
-        const inSeconds = parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60;
+        let inSeconds = parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60;
+        if (inSeconds < 8 * 3600) {
+          inSeconds = 8 * 3600; // Cap start time to 8:00 AM
+        }
         const leaveSeconds = inSeconds + TARGET_HOURS;
         
         let leaveH = Math.floor(leaveSeconds / 3600);

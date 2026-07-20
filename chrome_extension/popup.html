@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>HRIS Tracker</h1>
+      <p class="subtitle">Daily Target: 9h 15m</p>
+    </header>
+    
+    <div id="status-card" class="card">
+      <div class="loader" id="loader">Fetching data...</div>
+      <div id="error-message" class="error hidden">
+        <p>Could not fetch data.</p>
+        <p class="hint" id="error-hint">Make sure you are logged into the HRIS portal and let the page load completely.</p>
+      </div>
+      
+      <div id="content" class="hidden">
+        <div class="today-summary">
+          <h2>Today's Status</h2>
+          <div class="time-block">
+            <span class="label">In:</span>
+            <span id="today-in" class="value">-</span>
+          </div>
+          <div class="time-block">
+            <span class="label">Out:</span>
+            <span id="today-out" class="value">-</span>
+          </div>
+          <div id="leave-target-box" class="target-box hidden">
+            <span>Leave At:</span>
+            <strong id="leave-time">--:--</strong>
+          </div>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="leave-summary">
+          <h2>Early Leave Balance (Limit: 2h)</h2>
+          <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+          <div class="balance-stats">
+            <div class="stat">
+              <span class="label">Used</span>
+              <strong id="used-leave" class="value">0h 0m</strong>
+            </div>
+            <div class="stat right">
+              <span class="label">Left</span>
+              <strong id="left-leave" class="value">2h 0m</strong>
+            </div>
+          </div>
+        </div>
+        
+        <div class="recent-days">
+          <h3>Recent Early Leaves</h3>
+          <ul id="early-leave-list">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      Powered by Sarthak garg
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

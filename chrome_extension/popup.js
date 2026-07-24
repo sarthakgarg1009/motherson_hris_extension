@@ -108,6 +108,25 @@ function processData(data) {
     }
     
     let workedSeconds = 0;
+
+    if (inTime !== '-' && inTime !== 'WOF') {
+      const inParts = String(inTime).split(':');
+      if (inParts.length >= 2) {
+        const inSecsForLate = parseInt(inParts[0]) * 3600 + parseInt(inParts[1]) * 60;
+        if (inSecsForLate > 10 * 3600) {
+          const lateSecs = inSecsForLate - 10 * 3600;
+          totalEarlyLeaveUsedSeconds += lateSecs;
+          const lateH = Math.floor(lateSecs / 3600);
+          const lateM = Math.floor((lateSecs % 3600) / 60);
+          earlyLeaveDays.push({
+            date,
+            shortfallStr: `${lateH}h ${lateM}m`,
+            type: 'Late In'
+          });
+        }
+      }
+    }
+
     if (inTime !== '-' && inTime !== 'WOF' && outTime !== '-' && outTime !== '' && outTime !== inTime) {
       const inParts = String(inTime).split(':');
       const outParts = String(outTime).split(':');
@@ -133,7 +152,8 @@ function processData(data) {
       
       earlyLeaveDays.push({
         date,
-        shortfallStr: `${sfH}h ${sfM}m`
+        shortfallStr: `${sfH}h ${sfM}m`,
+        type: 'Early Leave'
       });
     }
   });
@@ -274,15 +294,33 @@ function updateUI(todayRecord, usedSeconds, earlyLeaveDays) {
     earlyLeaveDays.reverse().forEach(day => {
       const li = document.createElement('li');
       
+      const leftDiv = document.createElement('div');
+      leftDiv.style.display = 'flex';
+      leftDiv.style.alignItems = 'center';
+
       const dateSpan = document.createElement('span');
       dateSpan.textContent = day.date;
       
+      const typeSpan = document.createElement('span');
+      typeSpan.textContent = day.type || 'Early Leave';
+      typeSpan.style.fontSize = '10px';
+      typeSpan.style.padding = '2px 6px';
+      typeSpan.style.borderRadius = '4px';
+      typeSpan.style.backgroundColor = (day.type === 'Late In') ? '#ef4444' : '#f59e0b';
+      typeSpan.style.color = 'white';
+      typeSpan.style.marginLeft = '8px';
+      typeSpan.style.textTransform = 'uppercase';
+      typeSpan.style.fontWeight = 'bold';
+      
+      leftDiv.appendChild(dateSpan);
+      leftDiv.appendChild(typeSpan);
+
       const timeSpan = document.createElement('span');
       timeSpan.textContent = day.shortfallStr;
       timeSpan.style.fontWeight = '600';
-      timeSpan.style.color = 'var(--warning)';
+      timeSpan.style.color = (day.type === 'Late In') ? '#ef4444' : 'var(--warning)';
       
-      li.appendChild(dateSpan);
+      li.appendChild(leftDiv);
       li.appendChild(timeSpan);
       listEl.appendChild(li);
     });
